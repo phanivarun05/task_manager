@@ -18,6 +18,23 @@ struct TaskManager {
     next_id: u32,
 }
 
+impl Status {
+    fn label(&self) -> &str {
+        match &self {
+            Status::Todo => "todo",
+            Status::InProgress => "in progress",
+            Status::Done => "done",
+        }
+    }
+
+    fn is_finished(&self) -> bool {
+        match self {
+            Status::Done => true,
+            Status::InProgress | Status::Todo => false,
+        }
+    }
+}
+
 impl TaskManager {
     fn new() -> TaskManager {
         TaskManager {
@@ -46,7 +63,7 @@ impl TaskManager {
             false
         }
     }
-    #[allow(dead_code)]
+
     fn get(&self, id: u32) -> Option<&Task> {
         self.tasks.get(&id)
     }
@@ -64,7 +81,7 @@ impl TaskManager {
     fn print_all(&self) {
         println!("========= All Tasks ==========");
         for (id, task) in &self.tasks {
-            println!("[{}] {} ({:?})", id, task.title, task.status);
+            println!("[{}] {} ({:?})", id, task.title, task.status.label());
         }
     }
 }
@@ -89,6 +106,21 @@ fn main() {
         false => println!("Failed to Update Status"),
     }
     tm1.print_all();
-    let no_of_statuses = tm1.count_by_status(Status::Todo);
-    println!("Number of statuses in Todo are {no_of_statuses}");
+    let statuses = [Status::Todo, Status::InProgress, Status::Done];
+    for status in statuses {
+        let count = tm1.count_by_status(status);
+        println!("Number of tasks in '{}' are {}", status.label(), count);
+    }
+
+    if let Some(task3) = tm1.get(ts3) {
+        println!("The Task 3 is: {:?}", task3);
+        if task3.status.is_finished() {
+            println!("The task {} is finished", task3.title);
+        };
+    };
+
+    match tm1.get(ts5) {
+        Some(task) => println!("The Task is {:?}", task),
+        None => println!("No task found with given id."),
+    }
 }
