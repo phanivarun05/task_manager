@@ -20,7 +20,7 @@ struct TaskManager {
 
 impl Status {
     fn label(&self) -> &str {
-        match &self {
+        match self {
             Status::Todo => "todo",
             Status::InProgress => "in progress",
             Status::Done => "done",
