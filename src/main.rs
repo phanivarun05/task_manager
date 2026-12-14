@@ -84,6 +84,34 @@ impl TaskManager {
             println!("[{}] {} ({:?})", id, task.title, task.status.label());
         }
     }
+
+    fn titles_containig(&self, word: &str) -> Vec<&Task> {
+        let mut titles_word = Vec::new();
+        for task in self.tasks.values() {
+            if task.title.contains(word) {
+                titles_word.push(task);
+            }
+        }
+        titles_word
+    }
+
+    fn rename(&mut self, id: u32, new_title: &str) -> bool {
+        if let Some(task) = self.tasks.get_mut(&id) {
+            task.title = String::from(new_title);
+            true
+        } else {
+            false
+        }
+    }
+
+    fn first_unfinished(&self) -> Option<&Task> {
+        for task in self.tasks.values() {
+            if !task.status.is_finished() {
+                return Some(task);
+            }
+        }
+        None
+    }
 }
 
 fn main() {
@@ -92,7 +120,7 @@ fn main() {
     let _ts1 = tm1.add("Prepare for exam");
     let _ts2 = tm1.add("Complete notes");
     let ts3 = tm1.add("Print key summary maps");
-    let ts4 = tm1.add("Revise and sleep");
+    let ts4 = tm1.add("Revise notes and sleep");
     match tm1.set_status(ts3, Status::InProgress) {
         true => println!("Successfully Updated Status"),
         false => println!("Failed to Update Status"),
@@ -122,5 +150,24 @@ fn main() {
     match tm1.get(ts5) {
         Some(task) => println!("The Task is {:?}", task),
         None => println!("No task found with given id."),
+    }
+
+    let notes_titles = tm1.titles_containig("notes");
+    println!(
+        "The tasks with title containig 'notes' word are {:?}",
+        notes_titles
+    );
+
+    match tm1.rename(ts4, "Revise notes and list 1 marks") {
+        true => match tm1.get(ts4) {
+            Some(task) => println!("The task title is renamed {:?}", task),
+            None => println!("No task found"),
+        },
+        false => println!("failed to rename title"),
+    }
+
+    match tm1.first_unfinished() {
+        Some(task) => println!("The first unfinished task is {:?}", task),
+        None => println!("can't find unfinished task"),
     }
 }
